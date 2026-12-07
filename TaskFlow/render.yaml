@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: taskflow-backend
+    runtime: python
+    rootDir: TaskFlow/backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    healthCheckPath: /health
+    envVars:
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: taskflow-db
+          property: connectionString
+      - key: CORS_ORIGINS
+        sync: false
+
+databases:
+  - name: taskflow-db
+    plan: free

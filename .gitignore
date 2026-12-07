@@ -1,0 +1,19 @@
+# Environment variables (never commit secrets)
+.env
+TaskFlow/backend/.env
+TaskFlow/frontend/.env
+
+# Python / Flask
+TaskFlow/backend/venv/
+TaskFlow/backend/__pycache__/
+*.pyc
+TaskFlow/backend/tasks.db
+
+# Node / React
+TaskFlow/frontend/node_modules/
+TaskFlow/frontend/dist/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
