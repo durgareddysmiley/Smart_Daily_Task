@@ -6,7 +6,11 @@ Usage:
 """
 
 import argparse
+import os
+from dotenv import load_dotenv
 from database import execute_query, fetch_all, fetch_one, get_connection, init_db
+
+load_dotenv(os.path.join(os.path.dirname(__file__), ".env"))
 
 
 def migrate_unassigned_tasks(user_email):

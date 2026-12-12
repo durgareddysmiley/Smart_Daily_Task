@@ -9,7 +9,11 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 const TOKEN_STORAGE_KEY = "taskflow_token";
 
 function getTodayDate() {
-  return new Date().toISOString().split("T")[0];
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 const DEFAULT_STATS = {
@@ -39,6 +43,7 @@ function App() {
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
 
   // Data from Flask API
@@ -263,6 +268,7 @@ function App() {
     };
 
     try {
+      setSaving(true);
       setError("");
       const url = editingId
         ? `${API_URL}/tasks/${editingId}`
@@ -290,16 +296,19 @@ function App() {
       await loadAllData();
     } catch (err) {
       setError(err.message || "Could not save the task. Please try again.");
+    } finally {
+      setSaving(false);
     }
   }
 
-  // Mark task as completed via PATCH endpoint
-  async function handleCompleteTask(taskId) {
+  // Mark task as Completed or Pending via PATCH endpoint
+  async function handleToggleTaskStatus(taskId, nextStatus = "Completed") {
     try {
       setError("");
       const response = await fetch(`${API_URL}/tasks/${taskId}/complete`, {
         method: "PATCH",
-        headers: getAuthHeaders(),
+        headers: getAuthHeaders(true),
+        body: JSON.stringify({ status: nextStatus }),
       });
 
       if (response.status === 401) {
@@ -309,7 +318,7 @@ function App() {
 
       if (!response.ok) {
         const errData = await response.json();
-        throw new Error(errData.error || "Failed to mark task complete");
+        throw new Error(errData.error || "Failed to update task status");
       }
 
       await loadAllData();
@@ -379,9 +388,11 @@ function App() {
     return (
       <LoginPage
         initialMessage={loginNotice}
+        initialError={error}
         onLoginSuccess={handleLoginSuccess}
         onGoToRegister={() => {
           setLoginNotice("");
+          setError("");
           navigateTo("/register");
         }}
       />
@@ -397,14 +408,16 @@ function App() {
 
   // Filter tasks based on active page + search & dropdown filters
   const todayStr = getTodayDate();
+  const normalizedSearch = searchText.trim().toLowerCase();
   const filteredTasks = tasks.filter((task) => {
     if (activePage === "today" && task.due_date !== todayStr) {
       return false;
     }
 
-    const matchesSearch = task.title
-      .toLowerCase()
-      .includes(searchText.toLowerCase());
+    const matchesSearch =
+      !normalizedSearch ||
+      task.title.toLowerCase().includes(normalizedSearch) ||
+      (task.description || "").toLowerCase().includes(normalizedSearch);
     const matchesPriority =
       priorityFilter === "All" || task.priority === priorityFilter;
     const matchesStatus =
@@ -550,8 +563,16 @@ function App() {
               </div>
 
               <div className="form-actions full-width">
-                <button type="submit" className="btn btn-primary">
-                  {editingId ? "Update Task" : "Save Task"}
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={saving}
+                >
+                  {saving
+                    ? "Saving..."
+                    : editingId
+                    ? "Update Task"
+                    : "Save Task"}
                 </button>
               </div>
             </form>
@@ -633,7 +654,7 @@ function App() {
                 <TaskCard
                   key={task.id}
                   task={task}
-                  onComplete={handleCompleteTask}
+                  onToggleStatus={handleToggleTaskStatus}
                   onEdit={handleStartEdit}
                   onDelete={handleDeleteTask}
                 />

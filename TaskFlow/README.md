@@ -72,8 +72,9 @@ TaskFlow/
 | `POST` | `/tasks` | Create a new task for the logged-in user |
 | `PUT` | `/tasks/<id>` | Update a task (only if owned by logged-in user) |
 | `DELETE` | `/tasks/<id>` | Delete a task (only if owned by logged-in user) |
-| `PATCH` | `/tasks/<id>/complete` | Mark a task `Completed` (only if owned by logged-in user) |
+| `PATCH` | `/tasks/<id>/complete` | Mark a task `Completed` or `Pending` (only if owned by logged-in user) |
 | `GET` | `/dashboard` | Get logged-in user's totals, percentages & 7-day chart |
+| `GET` | `/health` | Service & database connectivity health check |
 
 ---
 
@@ -130,19 +131,25 @@ All existing tasks will now appear on your dashboard, and no other user can see 
 
 ---
 
-## Public Deployment (Render + Vercel)
+## Public Deployment (Render + Neon PostgreSQL + Vercel)
 
-### Step 1: Deploy Backend + PostgreSQL on Render
+### Step 1: Database (Neon PostgreSQL)
+1. In your **Neon** console, copy the active PostgreSQL connection string (`postgresql://...sslmode=require`).
+2. Keep this secret in `TaskFlow/backend/.env` locally (never commit `.env` to GitHub) and paste it into Render's `DATABASE_URL` environment variable.
+
+### Step 2: Deploy Backend on Render
 1. Push your repository to GitHub.
-2. In **Render**, create a **PostgreSQL** database (Free plan) and copy its **Internal Database URL**.
-3. Create a **Web Service** connected to your GitHub repo:
+2. In **Render**, create a **Web Service** connected to your GitHub repo:
+   - **Runtime:** `Python 3`
    - **Root Directory:** `TaskFlow/backend`
    - **Build Command:** `pip install -r requirements.txt`
    - **Start Command:** `gunicorn app:app`
+   - **Health Check Path:** `/health`
    - **Environment Variables:**
+     - `FLASK_ENV`: `production`
      - `SECRET_KEY`: generate a long random secret string
-     - `DATABASE_URL`: paste the Render PostgreSQL URL
-     - `CORS_ORIGINS`: set to your Vercel frontend URL after Step 2 (e.g., `https://taskflow-app.vercel.app`)
+     - `DATABASE_URL`: paste your Neon PostgreSQL connection URL
+     - `CORS_ORIGINS`: your Vercel frontend URL (e.g., `https://taskflow-app.vercel.app`)
 
 ### Step 2: Deploy Frontend on Vercel
 1. In **Vercel**, import the same GitHub repository:

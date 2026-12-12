@@ -695,6 +695,11 @@ textarea:focus {
     padding: 16px;
   }
 
+  .top-bar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
   .task-form,
   .filters-grid {
     grid-template-columns: 1fr;

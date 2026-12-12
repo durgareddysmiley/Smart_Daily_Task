@@ -7,15 +7,11 @@ services:
     startCommand: gunicorn app:app
     healthCheckPath: /health
     envVars:
+      - key: FLASK_ENV
+        value: production
       - key: SECRET_KEY
         generateValue: true
       - key: DATABASE_URL
-        fromDatabase:
-          name: taskflow-db
-          property: connectionString
+        sync: false
       - key: CORS_ORIGINS
         sync: false
-
-databases:
-  - name: taskflow-db
-    plan: free

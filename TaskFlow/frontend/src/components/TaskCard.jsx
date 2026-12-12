@@ -1,9 +1,10 @@
 import React from "react";
 
 // Renders a single task item with badges and action buttons
-function TaskCard({ task, onComplete, onEdit, onDelete }) {
+function TaskCard({ task, onToggleStatus, onEdit, onDelete }) {
   const isCompleted = task.status === "Completed";
-  const priorityClass = task.priority.toLowerCase();
+  const priorityClass = (task.priority || "Medium").toLowerCase();
+  const nextStatus = isCompleted ? "Pending" : "Completed";
 
   return (
     <article className={`task-card ${isCompleted ? "task-done" : ""}`}>
@@ -36,15 +37,13 @@ function TaskCard({ task, onComplete, onEdit, onDelete }) {
       </div>
 
       <div className="task-actions">
-        {!isCompleted && (
-          <button
-            type="button"
-            className="btn btn-success"
-            onClick={() => onComplete(task.id)}
-          >
-            Mark Complete
-          </button>
-        )}
+        <button
+          type="button"
+          className={`btn ${isCompleted ? "btn-outline" : "btn-success"}`}
+          onClick={() => onToggleStatus(task.id, nextStatus)}
+        >
+          {isCompleted ? "Mark Pending" : "Mark Complete"}
+        </button>
 
         <button
           type="button"

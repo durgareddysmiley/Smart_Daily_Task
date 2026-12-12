@@ -2,11 +2,16 @@ import React, { useState } from "react";
 import { API_URL } from "../config.js";
 
 // Login page for authenticating existing users
-function LoginPage({ onLoginSuccess, onGoToRegister, initialMessage }) {
+function LoginPage({
+  onLoginSuccess,
+  onGoToRegister,
+  initialMessage,
+  initialError = "",
+}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState(initialError);
 
   async function handleSubmit(event) {
     event.preventDefault();
